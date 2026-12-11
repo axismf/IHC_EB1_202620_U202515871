@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explora Perú — Index Madre (Proyecto Universitario IHC)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <header class="mother-header">
+    <div class="container">
+      <span class="mother-tag">🎓 PROYECTO UNIVERSITARIO — INTERACCIÓN HUMANO-COMPUTADOR (IHC)</span>
+      <h1>Explora Perú — Selector de Segmentos Objetivo</h1>
+      <p>
+        Plataforma nacional dedicada a mejorar la experiencia del viajero <strong>antes, durante y después</strong> de sus viajes por el Perú.
+        Selecciona un <strong>Segmento Objetivo (SO)</strong> para cargar la interfaz adaptada a sus necesidades.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TARJETAS DE SELECCIÓN DE SEGMENTO OBJETIVO -->
+    <section class="so-grid">
+      <!-- SO 1 -->
+      <article class="so-card">
+        <div>
+          <span class="so-number">SEGMENTO OBJETIVO 1</span>
+          <h2>🧳 Turista Estándar</h2>
+          <p style="color:var(--text-muted); font-size:0.94rem;">
+            Viajeros nacionales que buscan planificación rápida, transparencia en costos y respaldo de operadores formales.
+          </p>
+          <ul class="so-list">
+            <li><strong>Caché inteligente:</strong> Muestra búsquedas recientes guardadas localmente sin login.</li>
+            <li><strong>Transparencia total:</strong> Enlista gastos incluidos, entradas y cobros adicionales antes de pagar.</li>
+            <li><strong>Confianza y post-viaje:</strong> Información verificada de proveedores, condiciones y reseñas reales.</li>
+          </ul>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="lanzarSegmento('1')">
+          Explorar como SO 1 →
+        </button>
+      </article>
+
+      <!-- SO 2 -->
+      <article class="so-card">
+        <div>
+          <span class="so-number" style="background:var(--accent-soft); color:var(--accent-hover);">SEGMENTO OBJETIVO 2</span>
+          <h2>👨‍👩‍👧‍👦 Turistas con Niños</h2>
+          <p style="color:var(--text-muted); font-size:0.94rem;">
+            Familias que necesitan verificar seguridad, edades mínimas y encontrar planes adecuados para los más pequeños.
+          </p>
+          <ul class="so-list">
+            <li><strong>Filtros y etiquetas por edad:</strong> Indica claramente si es apto para niños y desde qué edad.</li>
+            <li><strong>Sugerencias familiares:</strong> Prioriza actividades interactivas y seguras para menores.</li>
+            <li><strong>Alternativas inteligentes:</strong> Si un tour restringe niños (ej. 7 Colores), sugiere rutas similares aptas.</li>
+          </ul>
+        </div>
+        <button class="btn btn-accent" style="width:100%;" onclick="lanzarSegmento('2')">
+          Explorar como SO 2 →
+        </button>
+      </article>
+
+      <!-- SO 3 -->
+      <article class="so-card">
+        <div>
+          <span class="so-number">SEGMENTO OBJETIVO 3</span>
+          <h2>👴 Adulto Mayor / Discapacidad</h2>
+          <p style="color:var(--text-muted); font-size:0.94rem;">
+            Viajeros que requieren autonomía digital total sin depender de familiares para buscar o reservar.
+          </p>
+          <ul class="so-list">
+            <li><strong>Modo Accesible (A+) automático:</strong> Oculta <em>Perfil</em>, agranda textos (+25%) y mejora contraste.</li>
+            <li><strong>Asistente de Voz IA + MCP:</strong> Boceto conceptual para comprar mediante comandos de voz.</li>
+            <li><strong>Rutas adaptadas:</strong> Sugiere actividades de baja dificultad física, rampas y asistencia médica.</li>
+          </ul>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="lanzarSegmento('3')">
+          Explorar como SO 3 →
+        </button>
+      </article>
+    </section>
+
+    <!-- CICLO DE EXPERIENCIA DEL VIAJERO -->
+    <section class="journey-banner">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h3 style="color:var(--primary-dark); font-size:1.3rem;">Cobertura Integral del Viaje (Sin Registro ni Login)</h3>
+          <p style="color:var(--text-muted); font-size:0.94rem;">Arquitectura Desktop basada en Ley de Fitts (grilla 2x2), Ley de Hick y Prevención de Errores.</p>
+        </div>
+        <a href="detalle.html?id=montana-7-colores&so=2" class="btn btn-outline">
+          Probar directo: Alerta Niños en Detalle →
+        </a>
+      </div>
+      <div class="journey-steps">
+        <div class="journey-step">
+          <strong>1. ANTES DEL VIAJE</strong>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-top:6px;">
+            Buscador central, caché reciente, categorías 2x2, restricciones de edad/accesibilidad y desglose transparente de gastos.
+          </p>
+        </div>
+        <div class="journey-step">
+          <strong>2. DURANTE EL VIAJE</strong>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-top:6px;">
+            Confirmación con <strong>N° de Orden</strong>, teléfono/WhatsApp directo de la empresa operadora y botón <strong>¿Necesitas ayuda?</strong>.
+          </p>
+        </div>
+        <div class="journey-step">
+          <strong>3. DESPUÉS DEL VIAJE</strong>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-top:6px;">
+            Sistema de reseñas verificadas y calificaciones de accesibilidad/servicio para orientar a futuros viajeros peruanos.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function lanzarSegmento(so) {
+      sessionStorage.setItem("segmentoActivo", so);
+      sessionStorage.setItem("modoAccesible", so === "3" ? "true" : "false");
+      window.location.href = "home.html?so=" + so;
+    }
+  </script>
+</body>
+</html>

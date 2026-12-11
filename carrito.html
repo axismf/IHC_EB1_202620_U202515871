@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carrito y Confirmación de Viaje — Explora Perú</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <div id="ihc-eval-bar" class="ihc-eval-bar"></div>
+  <nav id="global-navbar" class="navbar"></nav>
+
+  <main class="container" id="carrito-main-container"></main>
+
+  <!-- MODAL INTERACTIVO "¿NECESITAS AYUDA?" (DURANTE EL VIAJE) -->
+  <div id="modal-ayuda-viaje" class="modal-backdrop">
+    <div class="modal-window">
+      <div class="modal-header" style="background:var(--accent-hover);">
+        <div>
+          <strong>🆘 Centro de Ayuda Durante tu Viaje (24/7)</strong>
+          <div style="font-size:0.82rem; opacity:0.9;">Soporte inmediato al viajero Explora Perú</div>
+        </div>
+        <button class="modal-close" onclick="cerrarModalAyuda()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:14px;">Selecciona el motivo de tu consulta para conectarte de inmediato con el operador o nuestra central:</p>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;">
+          <button class="btn btn-outline" style="justify-content:flex-start;" onclick="mostrarRespuestaAyuda('guia')">
+            📍 No ubico al guía en el punto de encuentro
+          </button>
+          <button class="btn btn-outline" style="justify-content:flex-start;" onclick="mostrarRespuestaAyuda('horario')">
+            🕒 Necesito reprogramar mi horario de recojo
+          </button>
+          <button class="btn btn-outline" style="justify-content:flex-start;" onclick="mostrarRespuestaAyuda('accesibilidad')">
+            ♿ Solicitar asistencia especial / apoyo médico
+          </button>
+        </div>
+        <div id="respuesta-ayuda-box" style="display:none; background:var(--primary-soft); border:2px solid var(--primary); padding:16px; border-radius:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        Explora Perú © 2026 — Acompañamiento antes, durante y después de tu viaje
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function renderVistaCarrito() {
+      const container = document.getElementById("carrito-main-container");
+      const carrito = getCarrito();
+
+      if (!carrito.length) {
+        container.innerHTML = `
+          <div class="detail-card" style="text-align:center; margin:44px 0; padding:48px;">
+            <h2>Tu carrito de viaje está vacío</h2>
+            <p style="color:var(--text-muted); margin:10px 0 22px;">Explora nuestras actividades verificadas con desglose transparente de gastos.</p>
+            <a href="catalogo.html" class="btn btn-primary">Ir al catálogo de actividades</a>
+          </div>
+        `;
+        return;
+      }
+
+      let subtotalBase = 0;
+      let subtotalEntradas = 0;
+
+      const itemsHTML = carrito.map(item => {
+        const act = ACTIVIDADES_PERU.find(a => a.id === item.id);
+        if (!act) return "";
+        subtotalBase += act.precioBase * item.cantidad;
+        subtotalEntradas += act.precioEntrada * item.cantidad;
+
+        return `
+          <div class="detail-card" style="margin-bottom:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px;">
+              <div>
+                <span class="badge badge-cat" style="background:var(--primary-soft); color:var(--primary-dark);">${act.destino}</span>
+                <h3 style="font-size:1.3rem; margin:8px 0 4px;">${act.titulo}</h3>
+                <p style="font-size:0.9rem; color:var(--primary-dark); font-weight:700;">
+                  Operador: ${act.proveedor.nombre} (RUC: ${act.proveedor.ruc})
+                </p>
+                <p style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">
+                  Cantidad: <strong>${item.cantidad} viajero(s)</strong> • Subtotal: <strong>S/ ${act.precioTotal * item.cantidad}.00</strong>
+                </p>
+              </div>
+              <button class="nav-item" style="color:var(--danger); border:1px solid #FECACA;" onclick="eliminarDelCarrito('${act.id}')">
+                🗑️ Quitar
+              </button>
+            </div>
+
+            <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border-color); display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+              <div>
+                <strong style="font-size:0.88rem; color:var(--primary-dark);">✅ Servicios incluidos en tu pago:</strong>
+                <ul class="expense-list" style="font-size:0.86rem;">
+                  ${act.incluidos.map(i => `<li>• ${i}</li>`).join("")}
+                </ul>
+              </div>
+              <div>
+                <strong style="font-size:0.88rem; color:#92400E;">⚠️ Gastos personales no incluidos:</strong>
+                <ul class="expense-list" style="font-size:0.86rem;">
+                  ${act.noIncluidos.map(n => `<li>• ${n}</li>`).join("")}
+                </ul>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const totalGeneral = subtotalBase + subtotalEntradas;
+
+      container.innerHTML = `
+        <div style="margin-top:28px;">
+          <h1 style="font-size:1.9rem;">Tu Reserva y Desglose Transparente de Gastos</h1>
+          <p style="color:var(--text-muted);">Revisa todos los servicios incluidos antes de confirmar. Sin registro ni cobros ocultos.</p>
+        </div>
+
+        <div class="cart-layout">
+          <div>${itemsHTML}</div>
+
+          <div>
+            <div class="detail-card" style="border:2px solid var(--primary); position:sticky; top:92px;">
+              <h2 style="font-size:1.35rem; margin-bottom:14px;">Resumen Final de Pago</h2>
+              <table class="cost-breakdown-table">
+                <tr>
+                  <td>Servicios turísticos base</td>
+                  <td style="text-align:right; font-weight:700;">S/ ${subtotalBase}.00</td>
+                </tr>
+                <tr>
+                  <td>Boletos y entradas oficiales</td>
+                  <td style="text-align:right; font-weight:700;">S/ ${subtotalEntradas}.00</td>
+                </tr>
+                <tr>
+                  <td>IGV y Seguro del Viajero</td>
+                  <td style="text-align:right; color:var(--primary-dark); font-weight:700;">Incluido</td>
+                </tr>
+                <tr class="total-row">
+                  <td>TOTAL A PAGAR</td>
+                  <td style="text-align:right;">S/ ${totalGeneral}.00</td>
+                </tr>
+              </table>
+
+              <button class="btn btn-accent" style="width:100%; font-size:1.08rem; padding:16px; margin-top:12px;" onclick="confirmarCompraFinal()">
+                ✅ Confirmar Reserva (Sin Login)
+              </button>
+              <p style="font-size:0.82rem; color:var(--text-muted); text-align:center; margin-top:10px;">
+                Al confirmar recibirás tu <strong>Número de Orden</strong> y el <strong>contacto directo del operador</strong> para acompañarte durante tu viaje.
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmarCompraFinal(viaVoz = false) {
+      const carrito = getCarrito();
+      const servicios = carrito.map(item => {
+        const act = ACTIVIDADES_PERU.find(a => a.id === item.id);
+        return { act, cantidad: item.cantidad };
+      }).filter(x => x.act);
+
+      const numeroOrden = "EXP-2026-" + Math.floor(10000 + Math.random() * 89999);
+      const totalPagado = servicios.reduce((sum, s) => sum + (s.act.precioTotal * s.cantidad), 0);
+
+      const container = document.getElementById("carrito-main-container");
+      container.innerHTML = `
+        <section class="confirmation-card">
+          <div style="text-align:center;">
+            <span class="badge badge-kids-ok" style="font-size:0.9rem; padding:6px 14px;">
+              ${viaVoz ? '🎙️ Reserva Confirmada por Asistente de Voz IA (MCP)' : '✅ Reserva Confirmada'}
+            </span>
+            <h1 style="font-size:2rem; color:var(--primary-dark); margin:12px 0 6px;">
+              ¡Todo listo para tu viaje por el Perú!
+            </h1>
+            <p style="color:var(--text-muted);">
+              Guarda esta pantalla para tu asistencia <strong>durante el viaje</strong>. No necesitas crear una cuenta.
+            </p>
+          </div>
+
+          <div class="order-number-banner">
+            <span style="font-size:0.88rem; color:var(--text-muted); display:block; font-weight:700;">NÚMERO DE ORDEN DE SERVICIO</span>
+            <strong style="font-size:2rem; color:var(--primary-dark); letter-spacing:1.5px;">#${numeroOrden}</strong>
+            <div style="font-size:0.9rem; margin-top:4px;">Total confirmado: <strong>S/ ${totalPagado}.00</strong></div>
+          </div>
+
+          <!-- CONTACTO DIRECTO DE LA EMPRESA OPERADORA ("DURANTE EL VIAJE") -->
+          <div class="operator-contact-card">
+            <h2 style="color:var(--accent-hover); font-size:1.3rem; margin-bottom:12px;">
+              📞 Contacto Directo Durante tu Viaje
+            </h2>
+            <p style="font-size:0.92rem; margin-bottom:14px;">
+              Comunícate directamente con la empresa operadora con la que adquiriste el servicio para coordinaciones o recojo:
+            </p>
+            ${servicios.map(s => `
+              <div style="background:#FFFFFF; padding:16px; border-radius:10px; border:1px solid var(--accent-border); margin-bottom:12px;">
+                <strong style="font-size:1.08rem; color:var(--text-main);">${s.act.titulo} (${s.cantidad} pers.)</strong>
+                <div style="margin-top:6px; font-size:0.94rem;">
+                  <div>🏢 <strong>Empresa operadora:</strong> ${s.act.proveedor.nombre} (RUC: ${s.act.proveedor.ruc})</div>
+                  <div>📱 <strong>Teléfono / WhatsApp directo:</strong> <span style="color:var(--primary-dark); font-weight:800; font-size:1.05rem;">${s.act.proveedor.telefono}</span></div>
+                  <div>📍 <strong>Punto de encuentro:</strong> ${s.act.proveedor.puntoEncuentro}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- BOTÓN ¿NECESITAS AYUDA? + ACCIONES -->
+          <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:24px;">
+            <button class="btn btn-accent" style="font-size:1.05rem; padding:15px 28px;" onclick="abrirModalAyuda()">
+              🆘 ¿Necesitas ayuda durante tu viaje?
+            </button>
+            <button class="btn btn-outline" onclick="window.print()">
+              🖨️ Imprimir / Guardar Comprobante
+            </button>
+            <a href="home.html" class="btn btn-primary">
+              Volver al Inicio
+            </a>
+          </div>
+        </section>
+      `;
+    }
+
+    function abrirModalAyuda() {
+      document.getElementById("modal-ayuda-viaje").classList.add("open");
+    }
+
+    function cerrarModalAyuda() {
+      document.getElementById("modal-ayuda-viaje").classList.remove("open");
+    }
+
+    function mostrarRespuestaAyuda(tipo) {
+      const box = document.getElementById("respuesta-ayuda-box");
+      box.style.display = "block";
+      const mensajes = {
+        guia: "<strong>✅ Alerta enviada al coordinador en ruta:</strong> El guía asignado ha recibido tu ubicación y te llamará en menos de 2 minutos. Línea directa de respaldo: <strong>+51 984 712 390</strong>.",
+        horario: "<strong>🕒 Solicitud de flexibilidad registrada:</strong> Puedes coordinar un margen de tolerancia de hasta 30 minutos directamente con el operador sin penalidad.",
+        accesibilidad: "<strong>♿ Protocolo de Asistencia Prioritaria activado:</strong> Un supervisor de turismo accesible y unidad de apoyo médico han sido notificados con tu Número de Orden."
+      };
+      box.innerHTML = mensajes[tipo];
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initGlobalShell("carrito");
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("confirmado") === "voice") {
+        confirmarCompraFinal(true);
+      } else {
+        renderVistaCarrito();
+      }
+    });
+  </script>
+</body>
+</html>

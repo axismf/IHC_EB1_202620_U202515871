@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Actividades — Explora Perú</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <div id="ihc-eval-bar" class="ihc-eval-bar"></div>
+  <nav id="global-navbar" class="navbar"></nav>
+
+  <main class="container">
+    <div class="catalog-layout">
+      <!-- SIDEBAR DE FILTROS -->
+      <aside class="filters-sidebar">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h2 style="font-size:1.25rem; color:var(--primary-dark);">Filtros</h2>
+          <button class="nav-item" style="font-size:0.82rem; padding:4px 8px;" onclick="resetearFiltros()">Limpiar</button>
+        </div>
+
+        <div class="filter-group">
+          <h3>Buscar destino o actividad</h3>
+          <input type="text" id="filtro-texto" class="select-box" placeholder="Ej. Cusco, Paracas..." oninput="aplicarFiltros()" />
+        </div>
+
+        <div class="filter-group">
+          <h3>Categoría</h3>
+          <select id="filtro-categoria" class="select-box" onchange="aplicarFiltros()">
+            <option value="">Todas las categorías</option>
+            <option value="cultura">🏛️ Cultura e Historia</option>
+            <option value="naturaleza">🌿 Naturaleza y Aventura</option>
+            <option value="gastronomia">🍽️ Gastronomía y Rutas Cortas</option>
+            <option value="accesible">♿ Bienestar y Turismo Accesible</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <h3>👶 Segmento 2: Viaje con Niños</h3>
+          <label class="checkbox-row">
+            <input type="checkbox" id="filtro-solo-ninos" onchange="aplicarFiltros()" />
+            <span>Solo actividades aptas para niños</span>
+          </label>
+          <label style="font-size:0.86rem; color:var(--text-muted); display:block; margin-top:8px;">
+            Edad del niño más pequeño:
+            <select id="filtro-edad-nino" class="select-box" onchange="aplicarFiltros()">
+              <option value="99">Cualquier edad / No aplica</option>
+              <option value="3">3 años o menos</option>
+              <option value="5">5 años</option>
+              <option value="8">8 años</option>
+              <option value="12">12 años o más</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="filter-group">
+          <h3>♿ Segmento 3: Accesibilidad</h3>
+          <label class="checkbox-row">
+            <input type="checkbox" id="filtro-accesible" onchange="aplicarFiltros()" />
+            <span>Baja dificultad / Adulto mayor</span>
+          </label>
+        </div>
+
+        <div class="filter-group">
+          <h3>Presupuesto máximo: <span id="precio-val" style="color:var(--accent);">S/ 200</span></h3>
+          <input type="range" id="filtro-precio" min="70" max="200" step="5" value="200" style="width:100%; accent-color:var(--primary);" oninput="actualizarPrecioLabel()" />
+        </div>
+      </aside>
+
+      <!-- LISTADO DE RESULTADOS -->
+      <section>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+          <div>
+            <h1 style="font-size:1.75rem; color:var(--text-main);">Actividades Disponibles en Perú</h1>
+            <p id="resultados-contador" style="color:var(--text-muted);">Mostrando actividades verificadas</p>
+          </div>
+          <a href="detalle.html?id=montana-7-colores" class="btn btn-outline" style="font-size:0.88rem;">
+            Ver ejemplo con restricción de niños →
+          </a>
+        </div>
+
+        <div class="catalog-list" id="catalog-list-container"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        Explora Perú © 2026 — Catálogo con filtros de accesibilidad y seguridad infantil
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function actualizarPrecioLabel() {
+      const val = document.getElementById("filtro-precio").value;
+      document.getElementById("precio-val").textContent = "S/ " + val;
+      aplicarFiltros();
+    }
+
+    function resetearFiltros() {
+      document.getElementById("filtro-texto").value = "";
+      document.getElementById("filtro-categoria").value = "";
+      document.getElementById("filtro-solo-ninos").checked = false;
+      document.getElementById("filtro-edad-nino").value = "99";
+      document.getElementById("filtro-accesible").checked = false;
+      document.getElementById("filtro-precio").value = 200;
+      document.getElementById("precio-val").textContent = "S/ 200";
+      aplicarFiltros();
+    }
+
+    function aplicarFiltros() {
+      const texto = document.getElementById("filtro-texto").value.toLowerCase().trim();
+      const cat = document.getElementById("filtro-categoria").value;
+      const soloNinos = document.getElementById("filtro-solo-ninos").checked;
+      const edadNino = parseInt(document.getElementById("filtro-edad-nino").value, 10);
+      const soloAcc = document.getElementById("filtro-accesible").checked;
+      const maxPrecio = parseInt(document.getElementById("filtro-precio").value, 10);
+
+      const filtradas = ACTIVIDADES_PERU.filter(act => {
+        if (texto && !(act.titulo.toLowerCase().includes(texto) || act.destino.toLowerCase().includes(texto) || act.categoria.toLowerCase().includes(texto))) {
+          return false;
+        }
+        if (cat && act.categoriaSlug !== cat) return false;
+        if (soloNinos && !act.aptoNinos) return false;
+        if (edadNino !== 99 && (!act.aptoNinos || act.edadMinima > edadNino)) return false;
+        if (soloAcc && !act.accesibleAdultoMayor) return false;
+        if (act.precioTotal > maxPrecio) return false;
+        return true;
+      });
+
+      document.getElementById("resultados-contador").textContent =
+        `Mostrando ${filtradas.length} de ${ACTIVIDADES_PERU.length} experiencias verificadas`;
+
+      const container = document.getElementById("catalog-list-container");
+      if (!filtradas.length) {
+        container.innerHTML = `
+          <div class="detail-card" style="text-align:center; padding:44px;">
+            <h3>No encontramos actividades con esa combinación de filtros</h3>
+            <p style="color:var(--text-muted); margin:10px 0 20px;">Prueba ampliando la edad mínima o limpiando los filtros.</p>
+            <button class="btn btn-primary" onclick="resetearFiltros()">Mostrar todas las actividades</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtradas.map(act => `
+        <article class="catalog-item-card">
+          <div class="catalog-thumb" style="background: ${act.gradiente};">
+            <span class="badge badge-cat">${act.destino}</span>
+            <span>${act.categoria}</span>
+          </div>
+
+          <div>
+            <div class="tour-provider">✓ ${act.proveedor.nombre} • ⭐ ${act.rating} (${act.totalResenas} reseñas)</div>
+            <h3 style="font-size:1.25rem; margin:6px 0;">${act.titulo}</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">${act.restricciones}</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="badge ${act.aptoNinos ? 'badge-kids-ok' : 'badge-kids-no'}">
+                ${act.aptoNinos ? '👶 ' + act.etiquetaEdad : '⛔ ' + act.etiquetaEdad}
+              </span>
+              ${act.accesibleAdultoMayor ? '<span class="badge badge-acc">♿ Apto Adulto Mayor</span>' : ''}
+              <span class="badge" style="background:#F3F4F6; color:#374151;">⏱️ ${act.duracion}</span>
+            </div>
+          </div>
+
+          <div style="text-align:right; border-left:1px solid var(--border-color); padding-left:18px;">
+            <small style="color:var(--text-light); display:block;">Precio final todo incluido</small>
+            <strong style="font-size:1.6rem; color:var(--primary-dark); display:block; margin:4px 0 12px;">S/ ${act.precioTotal}</strong>
+            <a href="detalle.html?id=${act.id}" class="btn btn-primary" style="width:100%;">Ver detalle</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initGlobalShell("catalogo");
+      const so = getSegmentoActivo();
+      const params = new URLSearchParams(window.location.search);
+
+      if (params.get("q")) {
+        document.getElementById("filtro-texto").value = params.get("q");
+      }
+      if (params.get("cat")) {
+        document.getElementById("filtro-categoria").value = params.get("cat");
+      }
+
+      // Pre-configuración automática según Segmento Objetivo
+      if (so === "2" && !params.get("q") && !params.get("cat")) {
+        document.getElementById("filtro-solo-ninos").checked = true;
+      } else if (so === "3" && !params.get("q") && !params.get("cat")) {
+        document.getElementById("filtro-accesible").checked = true;
+      }
+
+      aplicarFiltros();
+    });
+  </script>
+</body>
+</html>

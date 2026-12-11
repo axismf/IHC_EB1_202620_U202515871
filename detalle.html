@@ -1,0 +1,247 @@
+  <!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle de Actividad — Explora Perú</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <div id="ihc-eval-bar" class="ihc-eval-bar"></div>
+  <nav id="global-navbar" class="navbar"></nav>
+
+  <main class="container">
+    <div style="margin-top:20px;">
+      <a href="catalogo.html" class="nav-item" style="background:#FFFFFF; border:1px solid var(--border-color);">
+        ← Volver al catálogo
+      </a>
+    </div>
+
+    <div class="detail-grid" id="detail-container"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        Explora Perú © 2026 — Información verificada de operadores, restricciones por edad y reseñas reales
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let actividadActual = null;
+
+    function renderDetalle() {
+      const params = new URLSearchParams(window.location.search);
+      const so = getSegmentoActivo();
+      // Si no se pasa ID y estamos en SO 2, mostrar Montaña 7 Colores para evidenciar las alternativas para niños
+      const defaultId = so === "2" ? "montana-7-colores" : "moray-inclusivo";
+      const id = params.get("id") || defaultId;
+
+      actividadActual = ACTIVIDADES_PERU.find(a => a.id === id) || ACTIVIDADES_PERU[0];
+      const act = actividadActual;
+
+      // Bloque de alternativas para niños si la actividad NO permite niños (Segmento 2)
+      let bloqueAlternativasNinos = "";
+      if (!act.aptoNinos && act.alternativasNinos && act.alternativasNinos.length > 0) {
+        const alts = act.alternativasNinos
+          .map(altId => ACTIVIDADES_PERU.find(item => item.id === altId))
+          .filter(Boolean);
+
+        bloqueAlternativasNinos = `
+          <div class="alternatives-kids-box">
+            <h3>💡 ¿Viajas con niños? Mira estas alternativas similares aptas para ellos</h3>
+            <p style="font-size:0.94rem; color:var(--text-main);">
+              Esta actividad (${act.titulo}) tiene restricción de edad (${act.etiquetaEdad}). Te sugerimos estas experiencias cercanas en <strong>${act.destino.split('-')[0].trim()}</strong> diseñadas para familias con niños:
+            </p>
+            <div class="alt-cards-row">
+              ${alts.map(alt => `
+                <div class="alt-mini-card">
+                  <div>
+                    <span class="badge badge-kids-ok" style="margin-bottom:6px;">👶 ${alt.etiquetaEdad}</span>
+                    <h4 style="font-size:1.05rem; margin-bottom:4px;">${alt.titulo}</h4>
+                    <p style="font-size:0.86rem; color:var(--text-muted);">⏱️ ${alt.duracion} • ⭐ ${alt.rating}</p>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-color); padding-top:10px;">
+                    <strong style="color:var(--primary-dark); font-size:1.1rem;">S/ ${alt.precioTotal}</strong>
+                    <a href="detalle.html?id=${alt.id}" class="btn btn-primary" style="padding:7px 14px; font-size:0.86rem;">Ver alternativa</a>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      const container = document.getElementById("detail-container");
+      container.innerHTML = `
+        <!-- COLUMNA IZQUIERDA: INFORMACIÓN DETALLADA, RESTRICCIONES Y RESEÑAS -->
+        <div>
+          <div class="detail-card">
+            <div class="hero-detail-banner" style="background: ${act.gradiente};">
+              <div style="display:flex; gap:10px; margin-bottom:10px;">
+                <span class="badge badge-cat">${act.destino}</span>
+                <span class="badge badge-cat">${act.categoria}</span>
+              </div>
+              <h1 style="font-size:1.95rem;">${act.titulo}</h1>
+            </div>
+
+            <!-- CARACTERÍSTICAS Y RESTRICCIONES (SEGMENTO 2 Y 3) -->
+            <div class="restriction-box ${act.aptoNinos ? '' : 'restricted'}">
+              <h3 style="margin-bottom:8px; color:${act.aptoNinos ? 'var(--primary-dark)' : 'var(--danger)'};">
+                ${act.aptoNinos ? '✅ Características de Edad y Accesibilidad' : '⚠️ Restricciones Importantes de Edad y Esfuerzo'}
+              </h3>
+              <p style="font-weight:600; margin-bottom:10px;">${act.restricciones}</p>
+              <ul style="padding-left:20px; font-size:0.92rem; color:var(--text-main);">
+                ${act.accesibilidadDetalle.map(d => `<li style="margin-bottom:4px;">${d}</li>`).join("")}
+              </ul>
+            </div>
+
+            <!-- ALTERNATIVAS PARA NIÑOS SI NO ES APTO (SEGMENTO 2) -->
+            ${bloqueAlternativasNinos}
+
+            <!-- INFORMACIÓN DEL PROVEEDOR Y CONDICIONES (SEGMENTO 1) -->
+            <div class="provider-box">
+              <h3 style="color:var(--primary-dark); margin-bottom:8px;">🏢 Información del Operador Verificado</h3>
+              <p><strong>Empresa:</strong> ${act.proveedor.nombre} (RUC: ${act.proveedor.ruc})</p>
+              <p><strong>Punto de encuentro:</strong> ${act.proveedor.puntoEncuentro}</p>
+              <p style="margin-top:6px; font-size:0.92rem; color:var(--text-muted);">
+                <strong>Condiciones del servicio:</strong> ${act.proveedor.condiciones}
+              </p>
+            </div>
+          </div>
+
+          <!-- RESEÑAS VERIFICADAS ("DESPUÉS" DEL VIAJE - SEGMENTO 1) -->
+          <div class="detail-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+              <h2>💬 Reseñas Verificadas (Post-Viaje)</h2>
+              <span style="font-weight:800; color:var(--accent); font-size:1.1rem;">⭐ ${act.rating} / 5.0 (${act.totalResenas})</span>
+            </div>
+
+            <div id="lista-resenas">
+              ${act.resenas.map(r => `
+                <div class="review-item">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <strong>${r.autor}</strong>
+                    <span style="font-size:0.84rem; color:var(--text-light);">${r.fecha} • ${"⭐".repeat(r.estrellas)}</span>
+                  </div>
+                  <p style="color:var(--text-muted); font-size:0.94rem;">"${r.texto}"</p>
+                </div>
+              `).join("")}
+            </div>
+
+            <form onsubmit="agregarResena(event)" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border-color);">
+              <h4 style="margin-bottom:8px;">¿Ya realizaste este viaje? Comparte tu experiencia:</h4>
+              <div style="display:flex; gap:10px; margin-bottom:8px;">
+                <input type="text" id="resena-autor" class="select-box" placeholder="Tu nombre (ej. Sofía M.)" required style="flex:1;" />
+                <select id="resena-estrellas" class="select-box" style="width:160px;">
+                  <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                  <option value="4">⭐⭐⭐⭐ (4)</option>
+                  <option value="3">⭐⭐⭐ (3)</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <input type="text" id="resena-texto" class="select-box" placeholder="Escribe tu comentario sobre puntualidad, accesibilidad o guía..." required style="flex:1;" />
+                <button type="submit" class="btn btn-outline">Publicar reseña</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: DESGLOSE DE GASTOS Y RESERVA TRANSPARENTE (SEGMENTO 1) -->
+        <div>
+          <div class="detail-card" style="position:sticky; top:92px; border:2px solid var(--primary);">
+            <span class="badge badge-kids-ok" style="margin-bottom:10px;">Transparencia Total de Gastos</span>
+            <h2 style="font-size:1.4rem; margin-bottom:12px;">Resumen de Servicios y Costos</h2>
+
+            <table class="cost-breakdown-table">
+              <tr>
+                <td>Tarifa base del operador</td>
+                <td style="text-align:right; font-weight:700;">S/ ${act.precioBase}.00</td>
+              </tr>
+              <tr>
+                <td>Entradas / Tickets oficiales</td>
+                <td style="text-align:right; font-weight:700;">S/ ${act.precioEntrada}.00</td>
+              </tr>
+              <tr>
+                <td>Impuestos y seguro turístico</td>
+                <td style="text-align:right; color:var(--primary-dark); font-weight:700;">Incluido</td>
+              </tr>
+              <tr class="total-row">
+                <td>Total por persona</td>
+                <td style="text-align:right;">S/ ${act.precioTotal}.00</td>
+              </tr>
+            </table>
+
+            <div style="margin:16px 0;">
+              <strong style="color:var(--primary-dark); font-size:0.94rem;">✅ Servicios incluidos:</strong>
+              <ul class="expense-list">
+                ${act.incluidos.map(inc => `<li>• ${inc}</li>`).join("")}
+              </ul>
+            </div>
+
+            <div style="margin:16px 0; background:#FFFBEB; padding:12px; border-radius:8px; border:1px solid #FDE68A;">
+              <strong style="color:#92400E; font-size:0.94rem;">⚠️ Gastos adicionales no incluidos:</strong>
+              <ul class="expense-list" style="margin-bottom:0;">
+                ${act.noIncluidos.map(noInc => `<li>• ${noInc}</li>`).join("")}
+              </ul>
+            </div>
+
+            <div style="margin:18px 0;">
+              <label style="font-weight:700; display:block; margin-bottom:6px;">Cantidad de viajeros:</label>
+              <select id="detalle-cantidad" class="select-box">
+                <option value="1">1 persona (S/ ${act.precioTotal})</option>
+                <option value="2" selected>2 personas (S/ ${act.precioTotal * 2})</option>
+                <option value="3">3 personas (S/ ${act.precioTotal * 3})</option>
+                <option value="4">4 personas (S/ ${act.precioTotal * 4})</option>
+              </select>
+            </div>
+
+            <button class="btn btn-accent" style="width:100%; font-size:1.05rem; padding:15px;" onclick="reservarDesdeDetalle()">
+              🛒 Agregar al Carrito
+            </button>
+
+            <button class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="abrirModalIA()">
+              🎙️ Reservar con Asistente de Voz IA
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function reservarDesdeDetalle() {
+      const cant = parseInt(document.getElementById("detalle-cantidad").value, 10) || 1;
+      agregarAlCarrito(actividadActual.id, cant, true);
+    }
+
+    function agregarResena(e) {
+      e.preventDefault();
+      const autor = document.getElementById("resena-autor").value.trim();
+      const estrellas = parseInt(document.getElementById("resena-estrellas").value, 10);
+      const texto = document.getElementById("resena-texto").value.trim();
+      if (!autor || !texto) return;
+
+      const lista = document.getElementById("lista-resenas");
+      const div = document.createElement("div");
+      div.className = "review-item";
+      div.innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <strong>${autor} <span class="badge badge-kids-ok">Nueva</span></strong>
+          <span style="font-size:0.84rem; color:var(--text-light);">Hoy • ${"⭐".repeat(estrellas)}</span>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.94rem;">"${texto}"</p>
+      `;
+      lista.prepend(div);
+      e.target.reset();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initGlobalShell("catalogo");
+      renderDetalle();
+    });
+  </script>
+</body>
+</html>
